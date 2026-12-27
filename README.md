@@ -6,17 +6,49 @@ The colours are based on [Vesper](https://github.com/raunofreiberg/vesper) by Ra
 
 ![Nightcap](screenshot.png)
 
-![Dark mode](images/dark.png)
+| Dark | Light |
+| --- | --- |
+| ![Dark mode](images/dark.png) | ![Light mode](images/light.png) |
 
-![Light mode](images/light.png)
+## Focus mode
 
-![Sidebar](images/sidebar.png)
+No tabs, no status bar, one bright line. Each bar comes back when the pointer is over it.
 
-![Change bars beside the line numbers](images/changes.png)
+![Focus mode with one bright line and no bars](images/focus.png)
+
+- **Focus mode** hides the tab row and the status bar. Nothing moves when they come back.
+- **Dim other lines** keeps the line with the cursor bright and fades the other text. You choose how much. Callouts, tables and embeds stay bright.
+- Use one of them, or both. With Nightcap Bar, the zoom button also hides the two sidebars.
+
+Both are off by default. Turn them on in Style Settings, under **Nightcap → Window**.
+
+## File panel and changes
+
+A compact file panel with icons for each kind of file. The buttons above the list show while the pointer is on the panel.
+
+![The file panel with Git colours, and change bars beside the line numbers](images/sidebar.png)
+
+With the [Git](https://github.com/Vinzent03/obsidian-git) plugin you also get thin change bars beside the line numbers, a change preview and a diff view, all in the same colours. Code blocks with the language `diff` use them too.
+
+## More
+
+- Flat tabs, a path row and a status bar at the full width.
+- Neutral dark greys with the peach and mint of Vesper, and a light mode. Text contrast is WCAG AA in both.
+- Compact callouts, each type in its own colour.
+- Your accent colour from **Settings → Appearance** also works.
+- Colours, callouts and file icons also on mobile.
+- No network access: the icons are inside `theme.css`, and the theme loads no fonts.
+
+<details>
+<summary>More screenshots: callouts, code and a table, change preview</summary>
 
 ![Callouts](images/callouts.png)
 
 ![Split view with code and a table](images/split.png)
+
+![Change preview below a change bar](images/changes.png)
+
+</details>
 
 > [!NOTE]
 > Fonts in the screenshots: [OpenMono](https://github.com/anomalyco/openmono) (Kinky) for text and code, and [SF Pro Display](https://developer.apple.com/fonts/) for the interface. The theme includes neither. To get the same look, install them and set them in the **Fonts** section in Style Settings.
@@ -24,17 +56,6 @@ The colours are based on [Vesper](https://github.com/raunofreiberg/vesper) by Ra
 ## Nightcap Bar
 
 [Nightcap Bar](https://github.com/omardoescode/nightcap-bar) is an optional companion plugin. It adds the back and forward buttons, the new tab, split and zoom buttons, file icons and extensions in tabs, relative line numbers, Git colours in the file panel, and the buttons and Git branch in the status bar. The screenshots show the theme with this plugin. The theme is complete without it.
-
-## What you get
-
-- Flat tabs, a path row and a status bar at the full width.
-- A compact file panel with icons for each kind of file. The buttons above the list show while the pointer is on the panel.
-- With the [Git](https://github.com/Vinzent03/obsidian-git) plugin: thin change bars beside the line numbers, a change preview and a diff view, all in the same colours. Code blocks with the language `diff` use them too.
-- Neutral dark greys with the peach and mint of Vesper, and a light mode. Text contrast is WCAG AA in both.
-- Compact callouts, each type in its own colour.
-- Your accent colour from **Settings → Appearance** also works.
-- Colours, callouts and file icons also on mobile.
-- No network access: the icons are inside `theme.css`, and the theme loads no fonts.
 
 ## Install
 
@@ -46,12 +67,17 @@ By hand: put `theme.css` and `manifest.json` from the [latest release](https://g
 
 All options are optional. To change them, install the [Style Settings](https://github.com/mgmeyers/obsidian-style-settings) plugin.
 
+<details>
+<summary>Screenshot of the options</summary>
+
 ![The options in Style Settings](images/options.png)
+
+</details>
 
 | Section | Options |
 | --- | --- |
 | Fonts | Text, interface and code font. Empty uses the fonts from **Settings → Appearance** |
-| Window | Two-tone panes, **Always show the tab close button**, **Compact file panel**, focus mode, dim other lines |
+| Window | Two-tone panes, **Always show the tab close button**, **Compact file panel**, **Focus mode**, **Dim other lines** and their strength |
 | Reading and editor | Line width, highlight the active line, **Block cursor**, **Blinking cursor**, **Hide line numbers** |
 | Headings | Size of H1 to H4, space above, line below H1 and H2 |
 | Lists, tables and code | Space between list items, table row stripes, code block corners |
