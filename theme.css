@@ -56,6 +56,12 @@ settings:
     type: class-toggle
     default: true
 -
+    id: nightcap-tab-close
+    title: Always show the tab close button
+    description: Off shows it only while the pointer is on the tab.
+    type: class-toggle
+    default: false
+-
     id: nightcap-focus
     title: Focus mode
     description: The tab row and the status bar are hidden until the pointer is over them.
@@ -217,24 +223,37 @@ settings:
 
 /* 1. Colours ============================================================== */
 
-/* Dark: the greys, peach, mint and red of Vesper by Rauno Freiberg. The other hues are additions. */
+/* Surfaces are neutral greys. The accent colour is only for text and small marks.
+   Dark: the text greys, peach, mint and red of Vesper by Rauno Freiberg. The other hues are additions. */
 .theme-dark {
   --accent-h: 27;
   --accent-s: 100%;
   --accent-l: 80%;            /* #ffc799 */
 
-  --color-base-00: #121212;   /* page */
-  --color-base-05: #161616;
-  --color-base-10: #161616;
-  --color-base-20: #1a1a1a;   /* second tone */
-  --color-base-25: #1f1f1f;
-  --color-base-30: #2a2a2a;   /* lines */
-  --color-base-35: #343434;
+  --color-base-00: #0d0d0d;   /* page */
+  --color-base-05: #111111;
+  --color-base-10: #141414;
+  --color-base-20: #141414;   /* second tone */
+  --color-base-25: #1a1a1a;   /* raised: menus, modals, code blocks */
+  --color-base-30: #222222;   /* lines */
+  --color-base-35: #2a2a2a;   /* strong lines */
   --color-base-40: #505050;
-  --color-base-50: #7e7e7e;   /* faint text */
-  --color-base-60: #8b8b8b;
+  --color-base-50: #8a8a8a;   /* faint text */
+  --color-base-60: #949494;
   --color-base-70: #a0a0a0;   /* muted text */
   --color-base-100: #ffffff;  /* text */
+
+  --nightcap-line: #171717;   /* active line, table stripes */
+  --nightcap-item: #232323;   /* selected file and other active items */
+  --background-modifier-hover: #1f1f1f;
+
+  --background-primary-alt: var(--color-base-25);
+  --menu-background: var(--color-base-25);
+  --modal-background: var(--color-base-25);
+  --modal-sidebar-background: var(--color-base-20);
+  --prompt-background: var(--color-base-25);
+  --suggestion-background: var(--color-base-25);
+  --setting-items-background: var(--color-base-20);
 
   --color-red-rgb: 255, 128, 128;
   --color-orange-rgb: 255, 199, 153;
@@ -277,6 +296,9 @@ settings:
   --color-purple-rgb: 110, 58, 165;
   --color-pink-rgb: 146, 40, 134;
 
+  --nightcap-line: rgb(0 0 0 / 4%);
+  --nightcap-item: rgb(0 0 0 / 8%);
+
   --nightcap-line-number: #8a8479;
   --text-on-accent: #ffffff;
 }
@@ -294,6 +316,7 @@ settings:
 
   --background-secondary-alt: var(--color-base-25);
   --background-modifier-form-field: var(--color-base-00);
+  --background-modifier-active-hover: var(--nightcap-item);
 
   /* One accent, without Obsidian's lighter steps. The accent colour in Settings > Appearance changes it. */
   --text-accent: var(--color-accent);
@@ -341,8 +364,12 @@ settings:
   --graph-node-tag: var(--color-green);
 
   --nav-item-color-active: var(--text-accent);
-  --nav-item-background-active: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --nav-item-background-active: var(--nightcap-item);
+  --nav-item-background-selected: var(--nightcap-item);
 }
+.modal :is(.vertical-tab-content, .horizontal-tab-content) { background-color: var(--modal-background); }
+/* Raised surfaces need a stronger hover */
+:is(.menu, .modal, .prompt, .suggestion-container) { --background-modifier-hover: var(--nightcap-item); }
 
 /* 2. Type and size ======================================================== */
 
@@ -385,8 +412,8 @@ body {
   --code-inline-padding-x: 0;
   --code-radius: 3px;
 
-  --table-header-background: color-mix(in srgb, var(--color-accent) 9%, transparent);
-  --table-row-alt-background: color-mix(in srgb, var(--color-accent) 4%, transparent);
+  --table-header-background: var(--background-modifier-hover);
+  --table-row-alt-background: var(--nightcap-line);
 
   --tag-radius: 3px;
   --tag-padding-x: 0.5em;
@@ -448,7 +475,7 @@ body:not(.css-settings-manager),
 }
 
 .markdown-source-view.mod-cm6 .cm-line.cm-active {
-  background-color: color-mix(in srgb, var(--color-accent) 5%, transparent);
+  background-color: var(--nightcap-line);
 }
 .css-settings-manager:not(.nightcap-active-line) .markdown-source-view.mod-cm6 .cm-line.cm-active {
   background-color: transparent;
@@ -476,16 +503,19 @@ body:not(.css-settings-manager),
   }
 }
 
-/* !important: the editor sets this animation again in the style attribute at each cursor move. It blinks
-   the Vim cursor and the other cursors of a multiple selection. */
+/* An animation of the editor blinks the Vim cursor and the other cursors of a multiple selection. The editor
+   sets its name and duration in the style attribute, but not its count: zero cycles is a steady cursor. */
 .css-settings-manager:not(.nightcap-cursor-blink) {
   caret-animation: manual;
 
-  .cm-cursorLayer { animation-name: none !important; }
+  .cm-editor.cm-focused > .cm-scroller > .cm-cursorLayer { animation-iteration-count: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body { caret-animation: manual; }
-  .cm-cursorLayer { animation-name: none !important; }
+  body {
+    caret-animation: manual;
+
+    .cm-editor.cm-focused > .cm-scroller > .cm-cursorLayer { animation-iteration-count: 0; }
+  }
 }
 
 /* 5. Editor layout ======================================================== */
@@ -538,30 +568,41 @@ body:not(.is-mobile) {
     container-type: normal; /* size containment would ignore the name */
     flex: 0 0 auto;
     width: auto;
+    max-width: 260px;
     padding: 0;
     border-inline-end: 1px solid var(--divider-color);
     box-shadow: none;
   }
   .workspace .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-inner {
     gap: 5px;
-    padding-inline: 14px 22px;
+    padding-inline: 10px 8px;
   }
   .workspace .mod-root .workspace-tab-header-inner-icon { padding: 0; }
 
-  /* The close button and the pin share the space at the end of the tab */
-  .workspace .workspace-split.mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header :is(.workspace-tab-header-inner-close-button, .workspace-tab-header-status-container) {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 3px;
-    height: 16px;
-    margin-block: auto;
+  /* The close button always keeps its space, so the tab does not move when it appears. Obsidian removes it
+     from a pinned tab, and the pin takes that space. */
+  .workspace .workspace-split.mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container .workspace-tab-header {
+    .workspace-tab-header-status-container { position: static; }
+    .workspace-tab-header-status-icon,
+    .workspace-tab-header-inner-close-button {
+      --icon-size: 12px;
+      padding: 2px;
+    }
+    .workspace-tab-header-inner-close-button {
+      position: static;
+      display: flex;
+      flex: none;
+      visibility: hidden;
+      color: var(--text-faint);
+    }
+    &.is-active .workspace-tab-header-inner-close-button { color: var(--text-muted); }
+    &:hover .workspace-tab-header-inner-close-button { visibility: visible; }
+    :is(.workspace-tab-header-status-icon, .workspace-tab-header-inner-close-button):hover {
+      background-color: color-mix(in srgb, var(--color-base-100) 12%, transparent);
+      color: var(--text-normal);
+    }
   }
-  .workspace .workspace-split.mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header .workspace-tab-header-inner-close-button {
-    --icon-size: 12px;
-    padding: 2px;
-  }
-  .workspace .workspace-split.mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header .workspace-tab-header-inner-close-button { display: none; }
-  .workspace .workspace-split.mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container .workspace-tab-header:hover .workspace-tab-header-inner-close-button { display: flex; }
+  &.nightcap-tab-close .workspace .workspace-split.mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container .workspace-tab-header .workspace-tab-header-inner-close-button { visibility: visible; }
 
   /* Buttons in the tab row */
   .workspace-tab-header-new-tab,
@@ -598,9 +639,13 @@ body:not(.is-mobile) {
   }
   .markdown-source-view.mod-cm6 .cm-lineNumbers .cm-gutterElement.cm-active { color: var(--text-normal); }
   .markdown-source-view.mod-cm6 .cm-line.HyperMD-header { padding-top: 0; }
-  /* Without another gutter, for example the Git signs, the space of the gutters goes too */
-  &.nightcap-hide-line-numbers .cm-gutters:not(:has(> .cm-gutter:not(.cm-lineNumbers))) { display: none; }
-  &.nightcap-hide-line-numbers .cm-lineNumbers { width: 0; overflow: hidden; } /* CodeMirror forces display: flex */
+
+  /* The space before the text belongs to the last gutter, not to the box of all gutters. Hidden line numbers
+     thus take their space away, and another gutter, for example the Git signs, keeps it. */
+  .markdown-source-view.mod-cm6 .cm-gutters { margin-inline-end: 0; }
+  .markdown-source-view.mod-cm6 .cm-gutter:last-child { margin-inline-end: var(--file-folding-offset); }
+  &.nightcap-hide-line-numbers .markdown-source-view.mod-cm6 .cm-lineNumbers { width: 0; overflow: hidden; }
+  &.nightcap-hide-line-numbers .markdown-source-view.mod-cm6 .cm-lineNumbers:first-child { margin-inline-end: 0; }
 
   /* Status bar, at the full width. The empty item in the middle separates the bar's left and right side. */
   .status-bar {
@@ -631,7 +676,8 @@ body:not(.is-mobile) {
 /* 7. Print ================================================================ */
 
 @media print {
-  body {
+  .theme-dark,
+  .theme-light {
     --background-primary: #ffffff;
     --background-primary-alt: #f7f7f7;
   }
