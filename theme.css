@@ -240,6 +240,10 @@ settings:
   --accent-h: 27;
   --accent-s: 100%;
   --accent-l: 80%;            /* #ffc799 */
+  --color-accent: hsl(27, 100%, 80%);
+  --color-accent-1: hsl(24, 100%, 92%);
+  --color-accent-2: hsl(22, 100%, 100%);
+  --color-accent-hsl: 27, 100%, 80%;
 
   --color-base-00: #0d0d0d;   /* page */
   --color-base-05: #111111;
@@ -277,6 +281,7 @@ settings:
 
   --nightcap-line-number: #505050;
   --text-on-accent: #101010;
+  --text-on-accent-inverted: #101010;
 }
 
 /* Light: the same hues, dark enough for WCAG AA (4.5:1) on both tones */
@@ -284,6 +289,10 @@ settings:
   --accent-h: 26;
   --accent-s: 88%;
   --accent-l: 31%;
+  --color-accent: hsl(26, 88%, 31%);
+  --color-accent-1: hsl(25, 88.88%, 33.325%);
+  --color-accent-2: hsl(23, 89.76%, 35.65%);
+  --color-accent-hsl: 26, 88%, 31%;
 
   --color-base-00: #fbfaf8;
   --color-base-05: #f7f5f2;
@@ -312,7 +321,11 @@ settings:
 
   --nightcap-line-number: #8a8479;
   --text-on-accent: #ffffff;
+  --text-on-accent-inverted: #ffffff;
 }
+
+/* Dark text on a coloured card of a canvas */
+.mod-foreground-dark { --text-on-accent-inverted: black; }
 
 .theme-dark,
 .theme-light,
@@ -330,7 +343,8 @@ settings:
   --background-modifier-form-field: var(--color-base-00);
   --background-modifier-active-hover: var(--nightcap-item);
 
-  /* One accent, without Obsidian's lighter steps. The accent colour in Settings > Appearance changes it. */
+  /* One accent, without Obsidian's lighter steps. A colour in Settings > Appearance does not change it: Obsidian
+     writes that colour to --accent-h, -s and -l and, if it is pale, uses --text-on-accent-inverted on it. */
   --text-accent: var(--color-accent);
   --text-accent-hover: var(--color-accent);
   --interactive-accent: var(--color-accent);

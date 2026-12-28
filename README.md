@@ -35,7 +35,7 @@ With the [Git](https://github.com/Vinzent03/obsidian-git) plugin you also get th
 - Flat tabs, a path row and a status bar at the full width.
 - Neutral dark greys with the peach and mint of Vesper, and a light mode. Text contrast is WCAG AA in both.
 - Compact callouts, each type in its own colour.
-- Your accent colour from **Settings → Appearance** also works.
+- One accent of its own: the accent colour in **Settings → Appearance** does not change it.
 - Colours, callouts and file icons also on mobile.
 - No network access: the icons are inside `theme.css`, and the theme loads no fonts.
 
