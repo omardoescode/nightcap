@@ -71,14 +71,16 @@ settings:
 -
     id: nightcap-focus
     title: Focus mode
-    description: The tab row and the status bar are hidden until the pointer is over them.
+    description: The tab rows and the status bar give their space to the note. Each one shows over it while the pointer is at its edge.
     type: class-toggle
+    addCommand: true
     default: false
 -
     id: nightcap-dim-lines
     title: Dim other lines
-    description: Only the line with the cursor has full strength.
+    description: Only the line or block with the cursor has full strength.
     type: class-toggle
+    addCommand: true
     default: false
 -
     id: nightcap-dim-opacity
@@ -493,7 +495,9 @@ body:not(.css-settings-manager),
   background-color: transparent;
 }
 
-.nightcap-dim-lines .markdown-source-view.mod-cm6 .cm-line:not(.cm-active) {
+/* Lines, and the blocks between them: callouts, tables, embeds, math. The editor of a table cell has no
+   .cm-contentContainer, thus its lines do not fade a second time. */
+.nightcap-dim-lines .markdown-source-view.mod-cm6 .cm-contentContainer > .cm-content > :not(.cm-active, .has-focus, :focus-within) {
   opacity: var(--nightcap-dim-opacity);
 }
 
@@ -501,9 +505,12 @@ body:not(.css-settings-manager),
 
 /* Obsidian uses the browser's own cursor, also in Vim insert mode. Chrome 144 and later can draw it as a
    block. The block lies behind the text, and its colour is weak enough to read the character on it. */
+body {
+  --nightcap-caret: var(--color-green);
+  --caret-color: var(--nightcap-caret); /* on body, thus a snippet or a class of a note can change it */
+}
 .nightcap-cursor-block {
-  --caret-color: color-mix(in srgb, var(--interactive-accent) 40%, transparent);
-  caret-color: var(--caret-color);
+  --nightcap-caret: color-mix(in srgb, var(--color-green) 40%, transparent);
   caret-shape: block;
 
   /* The other cursors of a multiple selection are elements of the editor */
@@ -871,10 +878,77 @@ body .git-split-diff-view {
 
 /* 8. Focus mode =========================================================== */
 
-.nightcap-focus:not(.is-mobile) :is(.workspace-tab-header-container, .status-bar) {
-  opacity: 0;
+/* The bars take no space. Each one leaves a strip at its edge, and shows over the note from there. */
+.nightcap-focus:not(.is-mobile) {
+  --nightcap-strip: 4px;
+  --status-bar-position: absolute;
 
-  &:is(:hover, :focus-within) { opacity: 1; }
+  .workspace-tab-header-container {
+    --nightcap-drag: no-drag; /* a closed row must not drag the window: the note is there */
+    z-index: var(--layer-cover);
+    height: var(--nightcap-strip);
+    margin-bottom: calc(-1 * var(--nightcap-strip));
+    overflow: clip;
+    opacity: 0;
+    /* Not an animation: a wait, and then one step. Some systems report no pointer in the area that drags the
+       window. It is then nowhere in the app, and the row must not close at once. */
+    transition: 0s 0.8s allow-discrete;
+    transition-property: height, margin-bottom, overflow, opacity, --nightcap-drag;
+
+    &:not(:hover, :focus-within) > * { pointer-events: none; }
+  }
+  &:hover .workspace-tab-header-container { transition: none; }
+
+  .workspace-tab-header-container:is(:hover, :focus-within),
+  .titlebar:hover ~ .app-container .mod-top-right-space > .workspace-tab-header-container,
+  &.is-grabbing .workspace-tab-header-container {
+    --nightcap-drag: drag;
+    height: var(--header-height);
+    margin-bottom: calc(-1 * var(--header-height));
+    overflow: visible;
+    opacity: 1;
+    transition: none;
+  }
+
+  .status-bar {
+    inset-inline-start: 0;
+    clip-path: inset(calc(100% - var(--nightcap-strip)) 0 0);
+    opacity: 0;
+
+    &:is(:hover, :focus-within) {
+      clip-path: none;
+      opacity: 1;
+    }
+  }
+}
+body.nightcap-focus:not(.is-mobile, .is-grabbing):not(.is-fullscreen) .workspace-tabs.mod-top {
+  .workspace-tab-header-spacer { -webkit-app-region: var(--nightcap-drag); }
+  &:not(.mod-sidedock *) .workspace-tab-header-container-inner { -webkit-app-region: var(--nightcap-drag); }
+}
+body.nightcap-focus.is-hidden-frameless:not(.is-mobile, .is-grabbing):not(.is-fullscreen) .workspace-tabs.mod-top .workspace-tab-header-container {
+  -webkit-app-region: var(--nightcap-drag);
+}
+
+/* The window buttons are not in the tab row. They are as high as the row that has space for them. */
+.nightcap-focus.is-hidden-frameless:not(.is-mobile, .is-fullscreen, .is-popout-modal) {
+  .mod-top-right-space > .workspace-tab-header-container { anchor-name: --nightcap-row; }
+  .titlebar {
+    height: var(--nightcap-strip);
+    height: anchor-size(--nightcap-row height);
+    overflow: clip;
+
+    &:hover { height: var(--header-height); }
+  }
+  .titlebar-button-container.mod-right {
+    height: calc(var(--header-height) - 1px);
+    background-color: transparent;
+  }
+
+  /* macOS draws its window buttons at the left, over the app, at all times */
+  &.mod-macos {
+    .mod-root .mod-top-left-space .view-header { padding-inline-start: calc(var(--size-4-2) + var(--frame-left-space)); }
+    .mod-left-split .mod-top-left-space .workspace-tab-container { padding-top: var(--header-height); }
+  }
 }
 
 /* 9. Print ================================================================ */

@@ -12,15 +12,15 @@ The colours are based on [Vesper](https://github.com/raunofreiberg/vesper) by Ra
 
 ## Focus mode
 
-No tabs, no status bar, one bright line. Each bar comes back when the pointer is over it.
+No tabs, no status bar, one bright line. The note gets all the space. Move the pointer to the top or bottom edge, and the bar comes back over the note.
 
 ![Focus mode with one bright line and no bars](images/focus.png)
 
-- **Focus mode** hides the tab row and the status bar. Nothing moves when they come back.
-- **Dim other lines** keeps the line with the cursor bright and fades the other text. You choose how much. Callouts, tables and embeds stay bright.
+- **Focus mode** hides the tab rows and the status bar. The note does not move when they come back.
+- **Dim other lines** keeps the line with the cursor bright and fades the other text, callouts, tables and embeds. You choose how much.
 - Use one of them, or both. With Nightcap Bar, the zoom button also hides the two sidebars.
 
-Both are off by default. Turn them on in Style Settings, under **Nightcap → Window**.
+Both are off by default. Turn them on in Style Settings, under **Nightcap → Window**. Each one is also a command: to give it a key, open **Settings → Hotkeys** and search for **Toggle Focus mode** or **Toggle Dim other lines**.
 
 ## File panel and changes
 
