@@ -279,6 +279,15 @@ settings:
   --color-purple-rgb: 215, 170, 255;
   --color-pink-rgb: 250, 172, 254;
 
+  /* Bold, italic and highlighted text: soft, and easy to tell from the other text colours */
+  --nightcap-bold: #b3cffc;
+  --nightcap-italic: #aacca9;
+  --nightcap-mark: #beaa62;
+  --nightcap-mark-red: #dfacaa;
+  --nightcap-mark-orange: #d4af91;
+  --nightcap-mark-green: #98cebf;
+  --nightcap-mark-blue: #bdc9f3;
+  --nightcap-mark-purple: #d2bde6;
   --nightcap-line-number: #505050;
   --text-on-accent: #101010;
   --text-on-accent-inverted: #101010;
@@ -319,6 +328,16 @@ settings:
   --nightcap-line: rgb(0 0 0 / 4%);
   --nightcap-item: rgb(0 0 0 / 8%);
 
+  --nightcap-bold: #06385c;
+  --nightcap-italic: #50282c;
+  --nightcap-mark: #4d3e01;
+  --nightcap-mark-red: #532b27;
+  --nightcap-mark-orange: #4d2c16;
+  --nightcap-mark-green: #073f32;
+  --nightcap-mark-blue: #273454;
+  --nightcap-mark-purple: #3c2d4f;
+  --nightcap-mark-tint: #ffd404; /* the dark text as a tint is grey, not yellow */
+  --nightcap-mark-opacity: 40%;
   --nightcap-line-number: #8a8479;
   --text-on-accent: #ffffff;
   --text-on-accent-inverted: #ffffff;
@@ -350,7 +369,15 @@ settings:
   --interactive-accent: var(--color-accent);
   --interactive-accent-hover: color-mix(in srgb, var(--color-accent) 88%, var(--color-base-100));
   --text-selection: color-mix(in srgb, var(--color-accent) 22%, transparent);
-  --text-highlight-bg: color-mix(in srgb, var(--color-yellow) 25%, transparent);
+  --highlight-opacity: 16%;
+  --nightcap-highlight: color-mix(in srgb, var(--nightcap-mark-tint, var(--nightcap-mark)) var(--nightcap-mark-opacity, var(--highlight-opacity)), transparent);
+  --text-highlight-bg: var(--nightcap-highlight);
+  --highlight-background-yellow: var(--nightcap-highlight);
+  --highlight-background-red: color-mix(in srgb, var(--nightcap-mark-red) var(--highlight-opacity), transparent);
+  --highlight-background-orange: color-mix(in srgb, var(--nightcap-mark-orange) var(--highlight-opacity), transparent);
+  --highlight-background-green: color-mix(in srgb, var(--nightcap-mark-green) var(--highlight-opacity), transparent);
+  --highlight-background-blue: color-mix(in srgb, var(--nightcap-mark-blue) var(--highlight-opacity), transparent);
+  --highlight-background-purple: color-mix(in srgb, var(--nightcap-mark-purple) var(--highlight-opacity), transparent);
 
   --h1-color: var(--text-accent);
   --h2-color: var(--text-accent);
@@ -457,6 +484,45 @@ body {
 }
 
 /* 3. Notes ================================================================ */
+
+body {
+  --bold-color: var(--nightcap-bold); /* on body, thus a snippet or a class of a note can change them */
+  --italic-color: var(--nightcap-italic);
+}
+/* Bold and italic together are bold. In the editor both classes are on one element. */
+:is(b, strong, .cm-strong) { --italic-color: var(--bold-color); }
+/* No value: bold and italic take the colour of the text around them */
+.markdown-rendered :is(h1, h2, h3, h4, h5, h6, th, a, mark, li[data-task="x" i]),
+.markdown-source-view :is(.HyperMD-header, .HyperMD-table-row-0, .HyperMD-callout, .HyperMD-task-line[data-task="x" i]),
+.callout-title {
+  --bold-color: initial;
+  --italic-color: initial;
+}
+.cm-formatting-strong,
+.cm-formatting-em { color: inherit; }
+/* In the editor a quote and a tag have a colour rule on the same element as bold and italic */
+.cm-quote:is(.cm-strong, .cm-em):not(.cm-formatting) { --blockquote-color: var(--italic-color); }
+.cm-hashtag:is(.cm-strong, .cm-em) { color: var(--tag-color); }
+/* The interface also uses these elements. Low specificity, thus a plugin can set its own colour. */
+:is(b, strong, i, em):where(.modal *, :not(.markdown-rendered *, .markdown-source-view *)) { color: inherit; }
+
+/* A page with its own highlight colour also keeps its own text on it */
+:is(.markdown-rendered, .markdown-source-view) { --highlight-background: var(--text-highlight-bg); }
+@container style(--text-highlight-bg: var(--nightcap-highlight)) {
+  .markdown-rendered mark,
+  .markdown-rendered mark .internal-link,
+  .cm-s-obsidian span.cm-formatting-highlight,
+  .cm-s-obsidian span.cm-highlight { color: var(--nightcap-highlight-text, var(--nightcap-mark)); }
+  .cm-s-obsidian span.cm-highlight.cm-inline-code { color: var(--code-normal); }
+  .cm-s-obsidian span.cm-highlight.cm-hashtag { color: var(--tag-color); }
+}
+
+/* The colours of Obsidian's own highlight menu: text and tint in the same hue */
+:is(mark[data-highlight="red"], .cm-highlight-red) { --nightcap-highlight-text: var(--nightcap-mark-red); }
+:is(mark[data-highlight="orange"], .cm-highlight-orange) { --nightcap-highlight-text: var(--nightcap-mark-orange); }
+:is(mark[data-highlight="green"], .cm-highlight-green) { --nightcap-highlight-text: var(--nightcap-mark-green); }
+:is(mark[data-highlight="blue"], .cm-highlight-blue) { --nightcap-highlight-text: var(--nightcap-mark-blue); }
+:is(mark[data-highlight="purple"], .cm-highlight-purple) { --nightcap-highlight-text: var(--nightcap-mark-purple); }
 
 .markdown-rendered code,
 .cm-s-obsidian .cm-inline-code {
